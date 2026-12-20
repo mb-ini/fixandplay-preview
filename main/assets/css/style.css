@@ -45,7 +45,7 @@
 }
 
 *, *::before, *::after { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; scroll-padding-top: 140px; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 76px; }
 body {
   margin: 0;
   background: var(--bg);
@@ -81,11 +81,12 @@ a:hover { color: var(--accent-hover); }
 }
 .header-inner {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-areas: "brand tools" "cta cta";
+  /* phones and tablets: one row, about 60px (logo, call, WhatsApp, menu); it was two rows and 119px */
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  grid-template-areas: "brand cta tools";
   align-items: center;
-  gap: 8px 12px;
-  padding-top: 8px; padding-bottom: 10px;
+  gap: 6px;
+  padding-top: 8px; padding-bottom: 8px;
 }
 .brand {
   grid-area: brand;
@@ -97,6 +98,17 @@ a:hover { color: var(--accent-hover); }
 .brand-name { font-size: 16px; line-height: 1.2; font-weight: 600; letter-spacing: -0.01em; }
 @media (min-width: 420px) { .brand-name { font-size: 17px; } }
 .logo { flex: none; width: 40px; height: 40px; border-radius: 50%; }
+/* up to 759px (phones, also held sideways): "Fix & Play" only, so the call button fits on the same row; the full
+   name stays for screen readers (and in the title, the h1 and the footer); below 350px only the logo. The full
+   header (name, phone number, WhatsApp label, language) needs about 750px */
+@media (max-width: 759px) {
+  .brand { gap: 8px; }
+  .logo { width: 36px; height: 36px; }
+  .brand-sub, .cta-num, .cta-label, .header-tools .lang { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .header-tools .lang { display: none; } /* in the menu instead (English) */
+  .cta .btn--wa { width: 44px; padding: 0; }
+}
+@media (max-width: 349px) { .brand-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } }
 .header-tools { grid-area: tools; display: flex; align-items: center; gap: 6px; }
 .lang {
   min-height: 44px; min-width: 44px; padding: 0 10px;
@@ -115,7 +127,7 @@ a:hover { color: var(--accent-hover); }
   border: 1px solid var(--line); border-radius: var(--radius);
 }
 .nav-mobile > summary::-webkit-details-marker { display: none; }
-@media (max-width: 419px) {
+@media (max-width: 759px) {
   .nav-mobile > summary { padding: 0; width: 44px; justify-content: center; }
   .nav-mobile > summary span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 }
@@ -124,7 +136,7 @@ a:hover { color: var(--accent-hover); }
   position: absolute; left: 0; right: 0; top: 100%;
   background: var(--bg); border-bottom: 1px solid var(--line);
   box-shadow: 0 12px 24px rgba(11, 31, 58, 0.12);
-  max-height: calc(100vh - 140px); overflow-y: auto; overscroll-behavior: contain;
+  max-height: calc(100vh - 70px); overflow-y: auto; overscroll-behavior: contain;
 }
 .nav-mobile ul { list-style: none; padding: 6px var(--gutter) 12px; margin: 0; }
 .nav-mobile li + li { border-top: 1px solid var(--line); }
@@ -149,16 +161,20 @@ a:hover { color: var(--accent-hover); }
 .nav-mobile .nav-sub a { min-height: 44px; font-size: 15px; }
 /* Once Servicii is opened the menu can be taller than the panel limit: dvh keeps its last row above the phone's
    browser bars (browsers without dvh keep the 100vh rule above); with a review key, also above the review
-   bar (126px = panel top 118px + 8px gap). */
-.nav-mobile .menu-panel { max-height: calc(100dvh - 140px); }
-html.review-key .nav-mobile .menu-panel { max-height: calc(100vh - 126px - var(--rv-bar-h, 120px)); max-height: calc(100dvh - 126px - var(--rv-bar-h, 120px)); }
+   bar (68px = panel top 60px + 8px gap). */
+.nav-mobile .menu-panel { max-height: calc(100dvh - 70px); }
+html.review-key .nav-mobile .menu-panel { max-height: calc(100vh - 68px - var(--rv-bar-h, 120px)); max-height: calc(100dvh - 68px - var(--rv-bar-h, 120px)); }
+/* secondary items (Status reparație, Buy-back, English): smaller rows at the end of the menu */
+.nav-mobile li.nav-minor a { min-height: 44px; font-size: 14.5px; color: var(--ink-2); font-weight: 400; }
+.nav-mobile li.nav-minor a[aria-current="page"] { color: var(--accent); font-weight: 600; }
+.nav-mobile li:not(.nav-minor) + li.nav-minor { border-top: 2px solid var(--line); margin-top: 4px; }
 
 .nav-desktop { display: none; }
 
 .cta {
   grid-area: cta;
-  display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr);
-  gap: 8px;
+  display: grid; grid-template-columns: auto auto;
+  gap: 6px;
 }
 .btn {
   min-height: 48px; padding: 0 14px;
@@ -170,8 +186,7 @@ html.review-key .nav-mobile .menu-panel { max-height: calc(100vh - 126px - var(-
 }
 .btn svg { flex: none; }
 .btn--call { background: var(--accent); color: #fff; font-size: 16px; font-weight: 700; white-space: nowrap; }
-.cta .btn { padding: 0 10px; gap: 6px; }
-@media (max-width: 360px) { .cta .btn--call { font-size: 14.5px; } .cta .btn--wa { font-size: 14px; } }
+.cta .btn { min-height: 44px; padding: 0 12px; gap: 6px; }
 .btn--call:hover { background: var(--accent-hover); color: #fff; }
 .btn--wa { background: #fff; color: var(--navy); border-color: var(--navy); }
 .btn--wa:hover { background: var(--accent-tint); color: var(--navy); }
@@ -180,17 +195,13 @@ html.review-key .nav-mobile .menu-panel { max-height: calc(100vh - 126px - var(-
 .btn--outline { background: #fff; color: var(--navy); border-color: var(--navy); }
 .btn--outline:hover { background: var(--accent-tint); color: var(--navy); }
 
-/* Phone held sideways: the header goes on one row (logo, call, WhatsApp, EN, menu), about 57px instead of
-   119px. The business name stays for screen readers. The header stays sticky (the menu panel hangs from it). */
+/* Phone held sideways: a slightly lower header, about 57px instead of 61px (the short name comes from the
+   max-width: 759px rules above). The header stays sticky (the menu panel hangs from it). */
 @media (orientation: landscape) and (max-height: 500px) and (max-width: 1023px) {
   html { scroll-padding-top: 80px; }
   .header-inner {
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    grid-template-areas: "brand cta tools";
     padding-top: 6px; padding-bottom: 6px;
   }
-  .brand-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-  .cta .btn { min-height: 44px; }
   .nav-mobile .menu-panel { max-height: calc(100dvh - 70px); }
 }
 
@@ -202,7 +213,7 @@ html.review-key .nav-mobile .menu-panel { max-height: calc(100vh - 126px - var(-
     gap: 6px 16px;
     padding-top: 10px; padding-bottom: 0;
   }
-  .cta { grid-template-columns: auto auto; }
+  .cta .btn { min-height: 48px; }
   .btn--call { padding: 0 20px; }
   .btn--wa { padding: 0 18px; }
   .nav-mobile { display: none; }
@@ -888,3 +899,154 @@ fieldset.field { border: 0; padding: 0; margin: 0; }
 
 /* Demo phase: link to the original photo on Facebook (remove at launch) */
 .src-link { display: inline-block; margin-top: 6px; font-size: 12px; color: var(--muted, #4A576C); text-decoration: underline; min-height: 24px; }
+
+/* Holiday hours notice (owner, 2026-12-20): every page; main.js hides [data-until] from that date on */
+.holiday-note { background: var(--accent-tint); border-bottom: 1px solid var(--line); }
+.holiday-note p { margin: 0; padding: 10px 0; font-size: 14.5px; line-height: 1.45; color: var(--navy); }
+.holiday-note a { font-weight: 600; white-space: nowrap; }
+[data-until][hidden] { display: none !important; }
+
+/* ---------- Mobile pass (2026-11): lighter phone layout ---------- */
+/* "Vezi detalii": native details/summary that keeps secondary facts (full tables, notes) on the page for
+   search engines and AI assistants, folded on the first view */
+.more {
+  border: 1px solid var(--line); border-radius: var(--radius); background: #fff; max-width: 760px;
+}
+.more > summary {
+  list-style: none; cursor: pointer;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  min-height: 48px; padding: 8px 14px;
+  font-weight: 600; color: var(--navy);
+}
+.more > summary::-webkit-details-marker { display: none; }
+.more > summary::after {
+  content: ""; flex: none; width: 9px; height: 9px; margin: -4px 4px 0 0;
+  border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg);
+}
+.more[open] > summary::after { transform: rotate(-135deg); margin-top: 4px; }
+.more > summary:hover { color: var(--accent); }
+.more > .more-body { padding: 0 14px 14px; display: flex; flex-direction: column; gap: 12px; }
+.more > .more-body > .table-wrap { margin: 0 -8px; }
+.section--alt .more { background: #fff; }
+
+/* horizontal scroller (photos, reviews) on phones, a grid from 760px */
+.scroller {
+  list-style: none; padding: 0 0 6px; margin: 0;
+  display: grid; gap: 10px; grid-auto-flow: column; grid-auto-columns: minmax(200px, 72%);
+  overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain;
+}
+.scroller > * { scroll-snap-align: start; }
+.scroller--photos { grid-auto-columns: minmax(150px, 46%); }
+@media (min-width: 760px) {
+  .scroller { grid-auto-flow: row; grid-auto-columns: auto; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); overflow: visible; }
+  .scroller--photos { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+.scroller figure { display: flex; flex-direction: column; gap: 6px; }
+.scroller figcaption { font-size: 13.5px; line-height: 1.4; }
+
+/* compact list of links with a price or a short line on the right (home services, "Vezi și") */
+.rows { list-style: none; padding: 0; margin: 0; border-top: 1px solid var(--line); max-width: 760px; }
+.rows > li { border-bottom: 1px solid var(--line); }
+.rows a {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto 10px; align-items: center; gap: 2px 12px;
+  min-height: 56px; padding: 10px 2px; color: var(--navy); text-decoration: none;
+}
+.rows a:hover .row-t { color: var(--accent); }
+.row-t { font-weight: 600; font-size: 16px; line-height: 1.3; }
+.row-p { font-weight: 600; font-size: 16px; color: var(--accent); white-space: nowrap; text-align: right; font-variant-numeric: tabular-nums; }
+.row-p small { font-size: 12.5px; font-weight: 500; color: var(--muted); }
+.row-d { grid-column: 1 / 3; font-size: 13.5px; line-height: 1.4; color: var(--muted); }
+.rows a::after { content: "›"; grid-column: 3; grid-row: 1; font-size: 22px; line-height: 1; color: var(--ph-line); }
+
+/* the hero actions on a service page: one main button and WhatsApp (the header already has "Sună") */
+
+@media (max-width: 759px) {
+  .section { padding: 28px 0; }
+  .hero { padding: 20px 0 24px; }
+  .stack { gap: 14px; }
+  .section-head > .eyebrow { display: none; } /* section labels: noise on a phone, the h2 says it */
+  .h1 { font-size: 27px; line-height: 1.15; }
+  .h1--page { font-size: 26px; }
+  .h2 { font-size: 22px; }
+  .lead { font-size: 16px; }
+  .breadcrumb { padding-top: 10px; }
+  .breadcrumb + .section--first { padding-top: 14px; }
+  /* short facts strip: two columns of icon + title, the second line stays for wider screens */
+  .strip { padding: 12px 0; }
+  .strip ul { gap: 6px; }
+  .strip li { flex-direction: row; align-items: center; gap: 8px; padding: 8px 10px; }
+  .strip .icon-dot { width: 28px; height: 28px; }
+  .strip .icon-dot svg { width: 16px; height: 16px; }
+  .strip strong { font-size: 13.5px; line-height: 1.25; }
+  .strip span.sub { display: none; }
+  .faq-item { padding: 14px 0; }
+  .faq-item h2, .faq-item h3 { font-size: 16px; }
+  .faq-item p, .faq-item ul { font-size: 15px; }
+  .quote { padding: 14px; gap: 8px; }
+  .quote blockquote { font-size: 15px; }
+  .site-footer { padding: 28px 0 32px; }
+  .foot-grid { gap: 18px; }
+}
+.dl-plain { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 14px; font-size: 15px; }
+.dl-plain dt { color: var(--muted); }
+.dl-plain dd { font-weight: 600; }
+
+/* ---------- /din-atelier/: one compact entry per repair, photo first where there is one ---------- */
+.jobs { list-style: none; padding: 0; margin: 0; border-top: 1px solid var(--line); max-width: 760px; }
+.job { padding: 14px 0; border-bottom: 1px solid var(--line); }
+.job--photo { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 12px; align-items: start; }
+@media (min-width: 560px) { .job--photo { grid-template-columns: 150px minmax(0, 1fr); gap: 16px; } }
+.job-img { aspect-ratio: 3 / 4; }
+.job-body { display: flex; flex-direction: column; gap: 3px; }
+.job-t { font-size: 17px; line-height: 1.3; font-weight: 600; }
+.job-work { font-size: 15px; line-height: 1.45; color: var(--ink-2); }
+.job-meta { font-size: 14px; line-height: 1.5; color: var(--muted); }
+.job-meta .job-price { color: var(--navy); font-weight: 600; }
+.job-meta a { display: inline-block; padding: 10px 0; margin: -10px 0; color: var(--accent); } /* 44px tall to tap, same line */
+
+@media (max-width: 759px) {
+  .photo--hero { aspect-ratio: 16 / 10; }
+  .scroller { align-items: start; }
+  /* footer: contact links in two columns as well (the e-mail address keeps a full row) */
+  @supports selector(:has(a)) { /* older browsers keep one column: the address would run over the next link */
+    .site-footer .foot-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 16px; }
+    .site-footer .foot-list li:has(a[href^="mailto:"]) { grid-column: 1 / -1; }
+  }
+}
+.btn-row--hero .btn { flex: 1 1 auto; padding: 0 10px; white-space: nowrap; }
+@media (min-width: 760px) { .btn-row--hero { max-width: 460px; } }
+
+/* ---------- Home hero (2026-11, owner feedback): short title, one location line, a scannable list ---------- */
+.where {
+  align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin-top: -6px;
+  font-size: 15px; font-weight: 600; color: var(--ink-2); text-decoration: underline; text-underline-offset: 4px; text-decoration-color: #A9B4C4;
+}
+.where svg { flex: none; color: var(--accent); }
+.where:hover { color: var(--accent); }
+.checks { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; font-size: 16px; line-height: 1.4; color: var(--ink-2); }
+.checks li { display: flex; gap: 10px; align-items: flex-start; }
+.checks svg { flex: none; margin-top: 2px; color: var(--accent); }
+.checks strong { color: var(--navy); font-weight: 600; }
+@media (min-width: 560px) { .checks { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 20px; } }
+/* the home strip keeps three tiles: one row of three on phones too */
+@media (max-width: 559px) {
+  .strip--3 ul { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .strip--3 li { flex-direction: column; align-items: flex-start; gap: 6px; }
+}
+@media (min-width: 560px) { .strip--3 ul { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+/* opening hours in the hero facts and the footer: three aligned rows (day, hours) instead of one line
+   that breaks at random on a phone */
+.hrs { display: grid; grid-template-columns: auto auto; justify-content: start; column-gap: 16px; row-gap: 2px; }
+.hrs-r { display: contents; }
+.hrs-r > span:last-child { font-variant-numeric: tabular-nums; font-weight: 600; }
+.foot-addr .hrs-r > span:last-child { color: var(--foot-ink); }
+
+/* photos in the same side-scrolling row as the TikTok clips (home, Din atelier): same card height */
+.tt-card--photo figure { display: flex; flex-direction: column; gap: 6px; }
+.tt-photo { aspect-ratio: 9 / 14; }
+.tt-card--photo figcaption { font-size: 13.5px; line-height: 1.4; }
+/* the mixed row (4 clips + 4 photos) stays a side-scrolling row on every width, so desktop gets one row, not two tall ones */
+@media (min-width: 760px) {
+  .tt-list--mixed { grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: 220px; overflow-x: auto; }
+}

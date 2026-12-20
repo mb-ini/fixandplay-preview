@@ -14,6 +14,15 @@
 (function () {
   'use strict';
 
+  /* ---- Dated notices: an element with data-until="YYYY-MM-DD" is hidden from that day on (visitor's local date) ---- */
+  (function () {
+    var d = new Date(), pad = function (x) { return ('0' + x).slice(-2); };
+    var today = d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+    Array.prototype.forEach.call(document.querySelectorAll('[data-until]'), function (el) {
+      if (today >= el.getAttribute('data-until')) el.hidden = true;
+    });
+  })();
+
   /* ---- Header menu, for every visitor: the "Servicii" dropdown of the desktop menu (details.nav-sub) closes
      on a click or tap outside it, on Esc (focus goes back to "Servicii"), when focus moves out of it and when
      a link in it is chosen. Without JS it is a plain details element that opens and closes on its summary;
