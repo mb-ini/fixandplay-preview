@@ -49,8 +49,8 @@
   });
 
   /* The mobile menu (details.nav-mobile) closes when a link in it is chosen (an in-page link would leave the
-     open panel over the section), on a tap outside it and on Esc (focus goes back to its
-     button). The review tools (.rv-ui: bar, dialog, pins) do not count as "outside", so the owner can mark
+     open panel over the section), on a tap outside it, on Esc (focus goes back to its button) and when Tab or
+     Shift+Tab leaves it. The review tools (.rv-ui: bar, dialog, pins) do not count as "outside", so the owner can mark
      an item of the open menu and write the comment. */
   Array.prototype.forEach.call(document.querySelectorAll('details.nav-mobile'), function (menu) {
     var summary = menu.querySelector('summary');
@@ -62,6 +62,9 @@
       if (!menu.open || (e.key !== 'Escape' && e.key !== 'Esc') || inReviewUI(e.target)) return;
       menu.open = false;
       if (summary) summary.focus();
+    });
+    menu.addEventListener('focusout', function (e) { // relatedTarget null: a click on a part that takes no focus
+      if (menu.open && e.relatedTarget && !menu.contains(e.relatedTarget) && !inReviewUI(e.relatedTarget)) menu.open = false;
     });
     menu.addEventListener('click', function (e) {
       if (e.target.closest && e.target.closest('a')) menu.open = false; // the link still opens its page
@@ -1050,7 +1053,7 @@
        While it is on, the page's links, buttons and forms do nothing; this UI keeps working. ---- */
     var PICK = 'a, button, summary, label, input, select, textarea, img, video, p, li, h1, h2, h3, h4, h5, h6, ' +
       'figure, figcaption, tr, caption, dt, dd, blockquote, pre';
-    var BOXES = '.card, .box, .quote, .result, .faq-item, .ph, .todo-box, .table-wrap, .tt-card, .form, .field, ' +
+    var BOXES = '.box, .quote, .result, .faq-item, .ph, .todo-box, .table-wrap, .tt-card, .form, .field, ' +
       '.foot-grid > *, .strip li';
     var TABBABLE = 'p, li, h1, h2, h3, h4, h5, h6, img, figure, figcaption, tr, caption, dt, dd, blockquote, pre, ' + BOXES;
     function clear(c) { return !c || c === 'transparent' || /^rgba\(.*,\s*0\)$/.test(c); }
@@ -1359,7 +1362,7 @@
       sunday: 'We are closed on Sundays. Please pick another day.',
       past: 'Please pick today or a later date.',
       required: 'Please fill in the fields marked *.',
-      anyTime: 'Any time during opening hours',
+      anyTime: 'Any time we’re open',
       searchCall: 'Call +40 769 146 666',
       searchWa: 'Ask on WhatsApp',
       searchWaText: function (q) { return 'Hello! How much is the repair for ' + q + '?'; },

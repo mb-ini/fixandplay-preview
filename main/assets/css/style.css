@@ -58,6 +58,7 @@ h1, h2, h3, p, ul, ol, dl, dd, figure, blockquote { margin: 0; }
 img { max-width: 100%; height: auto; display: block; }
 a { color: var(--accent); }
 a:hover { color: var(--accent-hover); }
+a[href^="tel:"] { white-space: nowrap; } /* a phone number never breaks in the middle */
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 .visually-hidden {
   position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px;
@@ -81,9 +82,10 @@ a:hover { color: var(--accent-hover); }
 }
 .header-inner {
   display: grid;
-  /* phones and tablets: one row, about 60px (logo, call, WhatsApp, menu); it was two rows and 119px */
+  /* phones and tablets: one row, about 60px (logo, call, WhatsApp, menu); it was two rows and 119px. The order
+     on screen is the order in the markup at every width, so the Tab key follows it */
   grid-template-columns: minmax(0, 1fr) auto auto;
-  grid-template-areas: "brand cta tools";
+  grid-template-areas: "brand cta menu";
   align-items: center;
   gap: 6px;
   padding-top: 8px; padding-bottom: 8px;
@@ -104,21 +106,21 @@ a:hover { color: var(--accent-hover); }
 @media (max-width: 759px) {
   .brand { gap: 8px; }
   .logo { width: 36px; height: 36px; }
-  .brand-sub, .cta-num, .cta-label, .header-tools .lang { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-  .header-tools .lang { display: none; } /* in the menu instead (English) */
+  .brand-sub, .cta-num, .cta-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .cta .btn--wa { width: 44px; padding: 0; }
 }
 @media (max-width: 349px) { .brand-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } }
-.header-tools { grid-area: tools; display: flex; align-items: center; gap: 6px; }
 .lang {
+  grid-area: lang;
   min-height: 44px; min-width: 44px; padding: 0 10px;
   display: inline-flex; align-items: center; justify-content: center;
   font-size: 14px; font-weight: 600; color: var(--navy);
   border: 1px solid var(--line); border-radius: var(--radius); text-decoration: none;
 }
 .lang:hover { border-color: var(--navy); color: var(--navy); }
+@media (max-width: 759px) { .lang { display: none; } } /* in the menu instead (English) */
 
-.nav-mobile { position: static; }
+.nav-mobile { grid-area: menu; position: static; }
 .nav-mobile > summary {
   list-style: none; cursor: pointer;
   min-height: 44px; padding: 0 12px;
@@ -195,6 +197,10 @@ html.review-key .nav-mobile .menu-panel { max-height: calc(100vh - 68px - var(--
 .btn--outline { background: #fff; color: var(--navy); border-color: var(--navy); }
 .btn--outline:hover { background: var(--accent-tint); color: var(--navy); }
 
+@media (min-width: 760px) {
+  .header-inner { grid-template-columns: minmax(0, 1fr) auto auto auto; grid-template-areas: "brand lang cta menu"; }
+}
+
 /* Phone held sideways: a slightly lower header, about 57px instead of 61px (the short name comes from the
    max-width: 759px rules above). The header stays sticky (the menu panel hangs from it). */
 @media (orientation: landscape) and (max-height: 500px) and (max-width: 1023px) {
@@ -209,7 +215,7 @@ html.review-key .nav-mobile .menu-panel { max-height: calc(100vh - 68px - var(--
   html { scroll-padding-top: 140px; }
   .header-inner {
     grid-template-columns: minmax(0, 1fr) auto auto;
-    grid-template-areas: "brand tools cta" "nav nav nav";
+    grid-template-areas: "brand lang cta" "nav nav nav";
     gap: 6px 16px;
     padding-top: 10px; padding-bottom: 0;
   }
@@ -364,9 +370,6 @@ html.review-key .site-footer { padding-bottom: calc(var(--rv-bar-h, 120px) + 24p
 html.review-key td.pending .rv-tools { display: flex; justify-content: flex-end; margin: 4px 0 0; }
 html.review-key td.pending .rv-btn--reply { padding: 0 6px; font-size: 13px; }
 html.review-key table.prices td.pending { padding-left: 6px; padding-right: 6px; }
-/* a yellow text inside a card link (home: Programare, Status): "Răspunde" goes right after the link, never in
-   it, so in the card grid it takes a row of its own under that card instead of a grid cell */
-html.review-key .cards > .rv-tools { grid-column: 1 / -1; justify-self: start; margin: -4px 0 0; }
 .rv-saved {
   display: inline-flex; align-items: center; min-height: 24px; margin-left: 6px; padding: 0 8px;
   font-size: 12.5px; font-weight: 700; line-height: 1.2; white-space: nowrap; vertical-align: middle;
@@ -623,29 +626,6 @@ tr.rv-hover > *, tr.rv-picked > * { background-color: rgba(190, 18, 60, 0.08); }
   .strip ul:has(> li:nth-child(4):last-child) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 
-/* ---------- Cards ---------- */
-.cards {
-  display: grid; gap: 10px;
-  grid-template-columns: repeat(auto-fit, minmax(max(160px, 30%), 1fr));
-}
-.cards--2 { grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); }
-.card {
-  border: 1px solid var(--line); border-radius: var(--radius); background: #fff;
-  padding: 16px; display: flex; flex-direction: column; gap: 6px;
-}
-.card h3 { font-size: 16px; font-weight: 600; line-height: 1.3; }
-.card .price { font-size: 22px; font-weight: 600; color: var(--accent); font-variant-numeric: tabular-nums; line-height: 1.2; }
-.card .price--text { font-size: 17px; line-height: 1.3; }
-.card .price small { font-size: 13px; font-weight: 500; color: var(--muted); }
-.card p.desc { font-size: 13.5px; line-height: 1.45; color: var(--ink-2); }
-.card--link { text-decoration: none; color: var(--navy); }
-.card--link:hover { border-color: var(--accent); color: var(--navy); }
-.card--link .go { margin-top: auto; padding-top: 6px; font-weight: 600; color: var(--accent); font-size: 14.5px; }
-.card-icon {
-  width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center;
-  background: var(--accent-tint); color: var(--accent); margin-bottom: 4px;
-}
-
 /* ---------- Tables ---------- */
 .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius); max-width: 760px; background: #fff; }
 .table-wrap--wide { max-width: none; }
@@ -683,6 +663,7 @@ table.prices td.wrap, table.prices th.wrap { white-space: normal; }
 table.prices .row-note { display: block; font-size: 12px; color: var(--muted); font-weight: 400; margin-top: 2px; white-space: normal; }
 /* a table of sentences (parts types on /garantie-si-piese/): left-aligned like text, not like prices */
 table.prices--text td, table.prices--text thead th { text-align: left; }
+@media (min-width: 560px) { table.prices thead th { hyphens: none; } } /* room for whole words: the &shy; is for phones */
 /* desktop: the column titles of the long tables stay under the site header while the table scrolls by;
    overflow: clip (not auto) so the wrapper is no scroll box and its rounded corners still clip */
 @media (min-width: 1024px) {
@@ -694,7 +675,7 @@ table.hours { width: 100%; max-width: 520px; border-collapse: collapse; font-siz
 table.hours tr { border-top: 1px solid var(--line); }
 table.hours tr:last-child { border-bottom: 1px solid var(--line); }
 table.hours th { text-align: left; padding: 12px 0; font-weight: 500; }
-table.hours td { text-align: right; padding: 12px 0; font-weight: 600; }
+table.hours td { text-align: right; padding: 12px 0 12px 12px; font-weight: 600; white-space: nowrap; }
 
 /* ---------- Price search ---------- */
 .search-box { display: flex; flex-direction: column; gap: 8px; max-width: 760px; }
@@ -905,6 +886,12 @@ fieldset.field { border: 0; padding: 0; margin: 0; }
 .holiday-note p { margin: 0; padding: 10px 0; font-size: 14.5px; line-height: 1.45; color: var(--navy); }
 .holiday-note a { font-weight: 600; white-space: nowrap; }
 [data-until][hidden] { display: none !important; }
+.hrs-holiday {
+  display: block; margin-top: 8px; padding: 8px 10px; border-left: 3px solid var(--accent);
+  background: var(--accent-tint); border-radius: 0 var(--radius) var(--radius) 0;
+  font-size: 14.5px; line-height: 1.45; color: var(--navy);
+}
+.hrs-holiday a { font-weight: 600; white-space: nowrap; }
 
 /* ---------- Mobile pass (2026-11): lighter phone layout ---------- */
 /* "Vezi detalii": native details/summary that keeps secondary facts (full tables, notes) on the page for
